@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏃 晚间作息打卡 · 跑步间隔版</title>
+    <style>
+        :root {
+            --bg: #1a1d23;
+            --card-bg: #21252b;
+            --card-bg-hover: #282c34;
+            --border: #333841;
+            --text: #e1e4e8;
+            --text-secondary: #9da5b4;
+            --text-muted: #6a7180;
+            --accent: #f0a050;
+            --accent-glow: rgba(240, 160, 80, 0.3);
+            --green: #7ec87b;
+            --green-bg: rgba(126, 200, 123, 0.15);
+            --blue: #61afef;
+            --blue-bg: rgba(97, 175, 239, 0.15);
+            --purple: #c678dd;
+            --purple-bg: rgba(198, 120, 221, 0.15);
+            --red: #e06c75;
+            --red-bg: rgba(224, 108, 117, 0.15);
+            --pink: #f595b0;
+            --yellow: #e5c07b;
+            --cyan: #56b6c2;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(ellipse at 30% 10%, rgba(240, 160, 80, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(97, 175, 239, 0.04) 0%, transparent 60%);
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+        .header {
+            text-align: center;
+            padding: 24px 0 8px;
+            position: relative;
+        }
+        .header .logo {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 4px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-4px); }
+            80% { transform: translateY(-6px); }
+        }
+        .header .date-display {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .header .weekday {
+            display: inline-block;
+            background: var(--accent);
+            color: #1a1d23;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-left: 8px;
+            letter-spacing: 0.5px;
+        }
+        .header .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .overtime-toggle-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0 16px;
+            padding: 10px 16px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+            max-width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .overtime-toggle-bar:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .overtime-toggle-bar .toggle-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .overtime-toggle-bar.active {
+            border-color: var(--red);
+            background: var(--red-bg);
+        }
+        .overtime-toggle-bar.active .toggle-label { color: var(--red); }
+        .toggle-switch {
+            width: 44px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            position: relative;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .overtime-toggle-bar.active .toggle-switch { background: var(--red); }
+        .overtime-toggle-bar.active .toggle-switch::after { left: 21px; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow);
+            border-color: #444b58;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+        }
+        .card-title .icon { font-size: 1.3rem; }
+        .card-badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .badge-running { background: var(--green-bg); color: var(--green); }
+        .badge-rest { background: var(--blue-bg); color: var(--blue); }
+        .badge-overtime { background: var(--red-bg); color: var(--red); }
+        .badge-weekend { background: var(--purple-bg); color: var(--purple); }
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background: var(--border);
+            border-radius: 1px;
+        }
+        .timeline-item {
+            position: relative;
+            padding: 8px 0 8px 16px;
+            margin-bottom: 2px;
+            border-radius: var(--radius-xs);
+            transition: var(--transition);
+            cursor: default;
+        }
+        .timeline-item:hover { background: rgba(255, 255, 255, 0.02); }
+        .timeline-item .dot {
+            position: absolute;
+            left: -24px;
+            top: 13px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            border: 2px solid var(--card-bg);
+            z-index: 1;
+            transition: var(--transition);
+        }
+        .timeline-item.completed .dot {
+            background: var(--green);
+            box-shadow: 0 0 8px rgba(126, 200, 123, 0.5);
+        }
+        .timeline-item.current .dot {
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 8px var(--accent-glow); }
+            50% { box-shadow: 0 0 20px rgba(240, 160, 80, 0.7); }
+        }
+        .timeline-item.interval-block { opacity: 0.85; font-style: italic; }
+        .timeline-item .time-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-weight: 500;
+        }
+        .timeline-item .task-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .timeline-item .task-detail {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .timeline-item.completed .task-name {
+            color: var(--green);
+            text-decoration: line-through;
+            text-decoration-color: rgba(126, 200, 123, 0.4);
+            text-decoration-thickness: 2px;
+        }
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 480px) {
+            .checkin-grid { grid-template-columns: 1fr; }
+        }
+        .checkin-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .checkin-btn:hover {
+            border-color: #555d6b;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        .checkin-btn:active { transform: scale(0.97); transition: 0.1s; }
+        .checkin-btn.checked {
+            border-color: var(--green);
+            background: var(--green-bg);
+            color: var(--green);
+            box-shadow: 0 0 12px rgba(126, 200, 123, 0.2);
+        }
+        .checkin-btn.checked::after {
+            content: '✓';
+            position: absolute;
+            right: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.3); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .checkin-btn .btn-icon { font-size: 1.5rem; flex-shrink: 0; }
+        .checkin-btn .btn-info { display: flex; flex-direction: column; gap: 2px; }
+        .checkin-btn .btn-label { font-weight: 700; font-size: 0.9rem; }
+        .checkin-btn .btn-points { font-size: 0.75rem; font-weight: 500; opacity: 0.8; }
+        .run-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .run-input-row label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .run-input-row input[type="range"] {
+            flex: 1;
+            min-width: 100px;
+            accent-color: var(--accent);
+            height: 6px;
+            cursor: pointer;
+        }
+        .run-input-row .dist-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent);
+            min-width: 40px;
+            text-align: center;
+            font-family: var(--font-mono);
+        }
+        .run-input-row .unit { font-size: 0.8rem; color: var(--text-muted); }
+        .quick-dist-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .quick-dist-btn {
+            padding: 5px 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .quick-dist-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .quick-dist-btn.active {
+            background: var(--accent);
+            color: #1a1d23;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+        .guitar-hours-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .guitar-hour-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+        .guitar-hour-btn:hover { border-color: var(--purple); color: var(--purple); }
+        .guitar-hour-btn.active {
+            background: var(--purple-bg);
+            border-color: var(--purple);
+            color: var(--purple);
+            font-weight: 700;
+        }
+        .score-panel { display: flex; gap: 12px; flex-wrap: wrap; }
+        .score-card {
+            flex: 1;
+            min-width: 90px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 12px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .score-card:hover { border-color: #555d6b; }
+        .score-card .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            letter-spacing: -1px;
+        }
+        .score-card .score-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+        .score-today .score-value { color: var(--accent); }
+        .score-week .score-value { color: var(--blue); }
+        .score-streak .score-value { color: var(--green); }
+        .score-total .score-value { color: var(--purple); }
+        .week-mini { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+        .week-day-dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-direction: column;
+            position: relative;
+        }
+        .week-day-dot:hover { border-color: #666; transform: translateY(-2px); }
+        .week-day-dot.today {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            background: rgba(240, 160, 80, 0.1);
+        }
+        .week-day-dot.has-run { border-color: var(--green); background: var(--green-bg); }
+        .week-day-dot .day-num { font-size: 0.7rem; line-height: 1; }
+        .week-day-dot .day-icon { font-size: 0.55rem; line-height: 1; }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #333;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 999;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #2d5a3d; border: 1px solid var(--green); }
+        .toast.warning { background: #5a4a2d; border: 1px solid var(--yellow); }
+        .confetti-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 998;
+            animation: confettiFall 1.2s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translateY(200px) rotate(720deg) scale(0); }
+        }
+        @media (max-width: 500px) {
+            .card { padding: 14px; }
+            .score-card { padding: 10px 8px; }
+            .score-card .score-value { font-size: 1.5rem; }
+            .checkin-btn { padding: 10px 12px; font-size: 0.8rem; }
+            .header .logo { font-size: 2.2rem; }
+            .timeline { padding-left: 22px; }
+            .timeline-item { padding: 6px 0 6px 10px; font-size: 0.85rem; }
+            .timeline-item .dot { left: -20px; top: 11px; width: 8px; height: 8px; }
+            .timeline::before { left: 5px; }
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3a3f4b; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4a505e; }
+        .reset-btn {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        .reset-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="logo">🌙</span>
+            <div class="date-display" id="dateDisplay">2026年5月6日</div>
+            <span class="weekday" id="weekdayBadge">周三</span>
+            <div class="subtitle">晚间作息规划 · 跑步前后各30分钟间隔 · 其他任务紧密衔接</div>
+        </div>
+        <div class="overtime-toggle-bar" id="overtimeToggle" onclick="toggleOvertime()">
+            <span class="toggle-label" id="overtimeLabel">🏢 正常下班（17:30）</span>
+            <div class="toggle-switch"></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">⭐</span>积分面板</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">坚持就是胜利</span>
+            </div>
+            <div class="score-panel">
+                <div class="score-card score-today"><div class="score-value" id="scoreToday">0</div><div class="score-label">今日积分</div></div>
+                <div class="score-card score-week"><div class="score-value" id="scoreWeek">0</div><div class="score-label">本周积分</div></div>
+                <div class="score-card score-streak"><div class="score-value" id="scoreStreak">0</div><div class="score-label">连续打卡天</div></div>
+                <div class="score-card score-total"><div class="score-value" id="scoreTotal">0</div><div class="score-label">累计总分</div></div>
+            </div>
+        </div>
+        <div class="card" id="timelineCard">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">🕐</span>今日时间线</span>
+                <span class="card-badge badge-running" id="timelineBadge">🏃 跑步日</span>
+            </div>
+            <div class="timeline" id="timelineContainer"></div>
+            <div style="margin-top:12px;font-size:0.75rem;color:var(--text-muted);text-align:center;" id="timelineNote">
+                💡 跑步前后各30分钟间隔（前往/买菜），其他任务无缝衔接
+            </div>
+        </div>
+        <div class="card" id="checkinCard">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">✅</span>今日任务打卡</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">点击打卡</span>
+            </div>
+            <div style="margin-bottom:10px;" id="runSettingsRow">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-weight:700;font-size:0.85rem;">🏃 跑步距离：</span>
+                    <span class="dist-value" id="runDistDisplay">6</span>
+                    <span class="unit">公里</span>
+                </div>
+                <div class="run-input-row">
+                    <input type="range" id="runDistSlider" min="0" max="15" value="6" step="0.5" oninput="updateRunDist(this.value)">
+                    <div class="quick-dist-btns" id="quickDistBtns"></div>
+                </div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;" id="runDistHint">平日建议5-8公里 | 长距离跑建议10-15公里</div>
+            </div>
+            <div style="margin-bottom:10px;">
+                <span style="font-weight:700;font-size:0.85rem;">🎸 练琴时长：</span>
+                <div class="guitar-hours-row" id="guitarHoursRow">
+                    <button class="guitar-hour-btn" data-hours="1" onclick="setGuitarHours(1)">1小时</button>
+                    <button class="guitar-hour-btn active" data-hours="1.5" onclick="setGuitarHours(1.5)">1.5小时</button>
+                    <button class="guitar-hour-btn" data-hours="2" onclick="setGuitarHours(2)">2小时</button>
+                </div>
+            </div>
+            <div class="checkin-grid">
+                <button class="checkin-btn" id="btnRun" onclick="checkinRun()">
+                    <span class="btn-icon">🏃</span>
+                    <span class="btn-info"><span class="btn-label">跑步完成</span><span class="btn-points" id="btnRunPoints">+6分</span></span>
+                </button>
+                <button class="checkin-btn" id="btnCook" onclick="checkinCook()">
+                    <span class="btn-icon">🍳</span>
+                    <span class="btn-info"><span class="btn-label">做饭完成</span><span class="btn-points">+3分</span></span>
+                </button>
+                <button class="checkin-btn" id="btnGuitar" onclick="checkinGuitar()">
+                    <span class="btn-icon">🎸</span>
+                    <span class="btn-info"><span class="btn-label">练琴完成</span><span class="btn-points" id="btnGuitarPoints">+7分</span></span>
+                </button>
+                <button class="checkin-btn" id="btnShower" onclick="checkinShower()">
+                    <span class="btn-icon">🚿</span>
+                    <span class="btn-info"><span class="btn-label">洗澡完成</span><span class="btn-points">+1分</span></span>
+                </button>
+                <button class="checkin-btn" id="btnSleep" onclick="checkinSleep()">
+                    <span class="btn-icon">😴</span>
+                    <span class="btn-info"><span class="btn-label">23:30前入睡</span><span class="btn-points">+5分</span></span>
+                </button>
+                <button class="checkin-btn" id="btnWake" onclick="checkinWake()">
+                    <span class="btn-icon">🌅</span>
+                    <span class="btn-info"><span class="btn-label">07:30前起床</span><span class="btn-points">+3分</span></span>
+                </button>
+            </div>
+            <div style="text-align:center;margin-top:10px;">
+                <button class="reset-btn" onclick="resetToday()" title="重置今日所有打卡">🔄 重置今日打卡</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">📅</span>本周概览</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);" id="weekRunCount">跑步 0/2 次</span>
+            </div>
+            <div class="week-mini" id="weekMini"></div>
+            <div style="text-align:center;margin-top:8px;font-size:0.7rem;color:var(--text-muted);">
+                🟢 已跑步 &nbsp; 🟡 今日 &nbsp; ⚪ 未打卡
+            </div>
+        </div>
+        <div class="card" style="opacity:0.85;">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">📋</span>积分规则</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">每项每日一次</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:0.8rem;color:var(--text-secondary);">
+                <div>🏃 跑步(平日5-8km)</div><div style="text-align:right;font-weight:600;">+5~8分</div>
+                <div>🏃 长距离跑(周末10-15km)</div><div style="text-align:right;font-weight:600;">+10~15分</div>
+                <div>🍳 做饭</div><div style="text-align:right;font-weight:600;">+3分</div>
+                <div>🎸 练琴(1h/1.5h/2h)</div><div style="text-align:right;font-weight:600;">+5/7/10分</div>
+                <div>🚿 洗澡</div><div style="text-align:right;font-weight:600;">+1分</div>
+                <div>😴 23:30前入睡</div><div style="text-align:right;font-weight:600;">+5分</div>
+                <div>🌅 07:30前起床</div><div style="text-align:right;font-weight:600;">+3分</div>
+                <div>🎯 每周跑步≥2次</div><div style="text-align:right;font-weight:600;">额外+5分</div>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        (function() {
+            const STORAGE_KEY = 'evening_routine_run_intervals_v1';
+            let appData = {};
+            let currentGuitarHours = 1.5;
+            let currentRunDist = 6;
+            let isOvertime = false;
+            let isLongRunDay = false;
+
+            // 仅保留跑步相关间隔（分钟）
+            const RUN_PRE = 30;   // 跑步前准备/前往
+            const RUN_POST = 30;  // 跑步后买菜/返程
+            const COOK_DURATION = 45;
+            const EAT_DURATION = 30;
+            const SHOWER_DURATION = 20;
+            const SLEEP_TIME_MIN = 23 * 60 + 30; // 23:30
+
+            function getTodayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            }
+            function getWeekMonday() {
+                const d = new Date();
+                const day = d.getDay();
+                const diff = day === 0 ? -6 : 1 - day;
+                const mon = new Date(d);
+                mon.setDate(d.getDate() + diff);
+                return `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;
+            }
+            function getWeekDates() {
+                const parts = getWeekMonday().split('-');
+                const monDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                const dates = [];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(monDate);
+                    d.setDate(monDate.getDate() + i);
+                    dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+                }
+                return dates;
+            }
+            function getDayOfWeek(key) {
+                const parts = key.split('-');
+                return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])).getDay();
+            }
+            function loadData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    appData = raw ? JSON.parse(raw) : {};
+                } catch (e) { appData = {}; }
+                const today = getTodayKey();
+                if (!appData[today]) appData[today] = createDefaultEntry(today);
+                Object.keys(appData).forEach(k => {
+                    const e = appData[k];
+                    if (e.runDist === undefined) e.runDist = 0;
+                    if (e.guitarHours === undefined) e.guitarHours = 0;
+                    if (e.runDone === undefined) e.runDone = false;
+                    if (e.cookDone === undefined) e.cookDone = false;
+                    if (e.guitarDone === undefined) e.guitarDone = false;
+                    if (e.showerDone === undefined) e.showerDone = false;
+                    if (e.sleepDone === undefined) e.sleepDone = false;
+                    if (e.wakeDone === undefined) e.wakeDone = false;
+                    if (e.isOvertime === undefined) e.isOvertime = false;
+                });
+                saveData();
+            }
+            function createDefaultEntry() {
+                return {
+                    runDone: false, runDist: 0,
+                    cookDone: false, guitarDone: false, guitarHours: 0,
+                    showerDone: false, sleepDone: false, wakeDone: false,
+                    isOvertime: false, points: 0
+                };
+            }
+            function saveData() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+                catch (e) { showToast('⚠️ 存储空间不足', 'warning'); }
+            }
+            function getTodayData() {
+                const today = getTodayKey();
+                if (!appData[today]) appData[today] = createDefaultEntry();
+                return appData[today];
+            }
+            function calculatePoints(data) {
+                let pts = 0;
+                if (data.runDone && data.runDist > 0) pts += Math.round(data.runDist);
+                if (data.cookDone) pts += 3;
+                if (data.guitarDone && data.guitarHours > 0) {
+                    if (data.guitarHours >= 2) pts += 10;
+                    else if (data.guitarHours >= 1.5) pts += 7;
+                    else pts += 5;
+                }
+                if (data.showerDone) pts += 1;
+                if (data.sleepDone) pts += 5;
+                if (data.wakeDone) pts += 3;
+                return pts;
+            }
+            function getWeekRunCount() {
+                return getWeekDates().filter(k => appData[k] && appData[k].runDone && appData[k].runDist > 0).length;
+            }
+            function getWeekPoints() {
+                let total = getWeekDates().reduce((s, k) => s + (appData[k] ? calculatePoints(appData[k]) : 0), 0);
+                if (getWeekRunCount() >= 2) total += 5;
+                return total;
+            }
+            function getTotalPoints() {
+                return Object.values(appData).reduce((s, d) => s + calculatePoints(d), 0);
+            }
+            function getStreakDays() {
+                let streak = 0;
+                const d = new Date();
+                for (let i = 0; i < 365; i++) {
+                    const checkDate = new Date(d);
+                    checkDate.setDate(d.getDate() - i);
+                    const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+                    const entry = appData[key];
+                    if (entry && (entry.runDone || entry.cookDone || entry.guitarDone || entry.showerDone || entry.sleepDone || entry.wakeDone)) streak++;
+                    else if (i === 0) continue;
+                    else break;
+                }
+                return streak;
+            }
+            function timeToMin(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+            function minToTime(m) { const h=Math.floor(m/60); const mm=Math.floor(m%60); return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`; }
+
+            function updateAllUI() {
+                updateDateDisplay();
+                updateOvertimeUI();
+                updateRunSettingsUI();
+                updateTimeline();
+                updateCheckinButtons();
+                updateScorePanel();
+                updateWeekMini();
+                updateGuitarHoursUI();
+            }
+            function updateDateDisplay() {
+                const d = new Date();
+                const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+                document.getElementById('dateDisplay').textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+                document.getElementById('weekdayBadge').textContent = weekdays[d.getDay()];
+                isLongRunDay = (d.getDay() === 6 || d.getDay() === 0);
+            }
+            function updateOvertimeUI() {
+                const td = getTodayData();
+                isOvertime = td.isOvertime;
+                const toggle = document.getElementById('overtimeToggle');
+                const label = document.getElementById('overtimeLabel');
+                if (isOvertime) {
+                    toggle.classList.add('active');
+                    label.textContent = '⚠️ 加班日（19:00下班，20:00到家）';
+                } else {
+                    toggle.classList.remove('active');
+                    label.textContent = '🏢 正常下班（17:30）';
+                }
+            }
+            function updateRunSettingsUI() {
+                const td = getTodayData();
+                currentRunDist = td.runDist || (isLongRunDay ? 12 : 6);
+                if (currentRunDist === 0 && isLongRunDay) currentRunDist = 12;
+                if (currentRunDist === 0 && !isLongRunDay) currentRunDist = 6;
+                const slider = document.getElementById('runDistSlider');
+                const display = document.getElementById('runDistDisplay');
+                const hint = document.getElementById('runDistHint');
+                if (isLongRunDay) {
+                    slider.min = 0; slider.max = 15; slider.step = 0.5;
+                    hint.textContent = '🏔️ 周末长距离跑建议10-15公里 | 配速约7分钟/公里';
+                } else {
+                    slider.min = 0; slider.max = 8; slider.step = 0.5;
+                    hint.textContent = '🏃 平日建议5-8公里 | 配速约7分钟/公里';
+                }
+                slider.value = currentRunDist;
+                display.textContent = currentRunDist;
+                const quickBtns = document.getElementById('quickDistBtns');
+                const distOpts = isLongRunDay ? [0,10,12,13,15] : [0,5,6,7,8];
+                quickBtns.innerHTML = distOpts.map(d =>
+                    `<button class="quick-dist-btn${Math.abs(currentRunDist-d)<0.1?' active':''}" onclick="setRunDist(${d})">${d===0?'休息':d+'km'}</button>`
+                ).join('');
+                document.getElementById('btnRunPoints').textContent = currentRunDist>0 ? `+${Math.round(currentRunDist)}分` : '休息日';
+            }
+            function updateGuitarHoursUI() {
+                const td = getTodayData();
+                currentGuitarHours = td.guitarHours || 1.5;
+                if (currentGuitarHours === 0) currentGuitarHours = 1.5;
+                document.querySelectorAll('#guitarHoursRow .guitar-hour-btn').forEach(b => {
+                    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.hours)-currentGuitarHours)<0.01);
+                });
+                const pts = currentGuitarHours>=2 ? 10 : (currentGuitarHours>=1.5 ? 7 : 5);
+                document.getElementById('btnGuitarPoints').textContent = `+${pts}分`;
+            }
+
+            function updateTimeline() {
+                const container = document.getElementById('timelineContainer');
+                const badge = document.getElementById('timelineBadge');
+                const td = getTodayData();
+                const homeTimeStr = isOvertime ? '20:00' : '18:30';
+                let currentMin = timeToMin(homeTimeStr);
+                const blocks = [];
+                const addBlock = (timeStr, task, detail, icon, isInterval=false, completed=false) => {
+                    blocks.push({ time: timeStr, task, detail, icon, isInterval, completed });
+                };
+                const advance = (mins, task, detail, icon, isInterval=false, completed=false) => {
+                    const startMin = currentMin;
+                    currentMin += mins;
+                    const timeStr = `${minToTime(startMin)}-${minToTime(currentMin)}`;
+                    addBlock(timeStr, task, detail, icon, isInterval, completed);
+                };
+
+                const runDist = currentRunDist;
+                const willRun = runDist > 0 && !td.runDone;
+                let badgeText = '🏃 跑步日';
+                let badgeClass = 'badge-running';
+
+                if (willRun) {
+                    // 跑步前准备30分钟
+                    advance(RUN_PRE, '🧥 跑步前准备', '换装/前往跑步场所 (30min)', '🏠', true);
+                    const runMins = Math.round(runDist * 7);
+                    advance(runMins, `🏃 跑步 ${runDist}公里`, `约${runMins}分钟 (配速7min/km)`, '🏃', false, false);
+                    advance(RUN_POST, '🥬 买菜/返程', '跑步后买菜回家 (30min)', '🛒', true);
+                    badgeText = isLongRunDay && runDist>=10 ? '🏔️ 长距离跑日' : '🏃 跑步日';
+                    badgeClass = isLongRunDay && runDist>=10 ? 'badge-weekend' : 'badge-running';
+                } else if (td.runDone) {
+                    advance(RUN_PRE, '🧥 跑步前准备', '✅ 已完成', '✅', true, true);
+                    const runMins = Math.round(runDist * 7);
+                    advance(runMins, `🏃 跑步 ${runDist}公里`, '✅ 已完成', '🏃', false, true);
+                    advance(RUN_POST, '🥬 买菜/返程', '✅ 已完成', '✅', true, true);
+                    badgeText = '✅ 跑步已完成';
+                    badgeClass = 'badge-running';
+                } else {
+                    badgeText = '☀️ 休息日';
+                    badgeClass = 'badge-rest';
+                }
+
+                // 后续任务紧密衔接，无额外间隔
+                const cookDone = td.cookDone;
+                const guitarDone = td.guitarDone;
+                const showerDone = td.showerDone;
+                const guitarHours = currentGuitarHours;
+
+                advance(COOK_DURATION, '🍳 做饭', '烹饪45分钟', '🍳', false, cookDone);
+                advance(EAT_DURATION, '🍚 吃饭', '用餐30分钟', '🍽️', true);
+                const guitarMins = Math.round(guitarHours * 60);
+                advance(guitarMins, `🎸 练琴 ${guitarHours}小时`, '专注练习', '🎸', false, guitarDone);
+                advance(SHOWER_DURATION, '🚿 洗澡', '淋浴20分钟', '🚿', false, showerDone);
+
+                const freeMins = SLEEP_TIME_MIN - currentMin;
+                if (freeMins > 0) {
+                    advance(freeMins, '📖 自由时间', '阅读/冥想/休息', '☕', true);
+                } else if (freeMins < 0) {
+                    const over = -freeMins;
+                    advance(0, '⚠️ 时间不足', `超过23:30约${over}分钟，请调整跑步距离或练琴时长`, '⏰', true);
+                }
+                addBlock('23:30', '😴 入睡', '准时睡觉', '😴', false, td.sleepDone);
+
+                const overtimeFlag = currentMin > SLEEP_TIME_MIN;
+                container.innerHTML = blocks.map((b, idx) => {
+                    let cls = b.completed ? 'completed' : '';
+                    if (idx === 0 && !b.completed) cls += ' current';
+                    if (b.isInterval && !b.completed) cls += ' interval-block';
+                    return `<div class="timeline-item ${cls}">
+                        <div class="dot"></div>
+                        <span class="time-label">${b.time}</span>
+                        <span class="task-name">${b.task}</span>
+                        <span class="task-detail">${b.detail}</span>
+                    </div>`;
+                }).join('');
+                badge.textContent = badgeText;
+                badge.className = 'card-badge ' + badgeClass;
+                document.getElementById('timelineNote').innerHTML = overtimeFlag ?
+                    '⚠️ <span style="color:#e06c75;">时间安排超过23:30，建议缩短跑步距离或练琴时长</span>' :
+                    '💡 跑步前后各30分钟间隔（前往/买菜），其他任务无缝衔接';
+            }
+
+            function updateCheckinButtons() {
+                const td = getTodayData();
+                updateBtnState('btnRun', td.runDone);
+                updateBtnState('btnCook', td.cookDone);
+                updateBtnState('btnGuitar', td.guitarDone);
+                updateBtnState('btnShower', td.showerDone);
+                updateBtnState('btnSleep', td.sleepDone);
+                updateBtnState('btnWake', td.wakeDone);
+                const btnRun = document.getElementById('btnRun');
+                const runLabel = btnRun.querySelector('.btn-label');
+                if (currentRunDist === 0 && !td.runDone) {
+                    runLabel.textContent = '今日休息不跑';
+                    btnRun.style.opacity = '0.6';
+                } else if (td.runDone) {
+                    runLabel.textContent = '跑步完成 ✓';
+                    btnRun.style.opacity = '1';
+                } else {
+                    runLabel.textContent = '跑步完成';
+                    btnRun.style.opacity = '1';
+                }
+                document.getElementById('btnRunPoints').textContent = currentRunDist>0 ? `+${Math.round(currentRunDist)}分` : '休息日';
+            }
+            function updateBtnState(id, checked) {
+                document.getElementById(id).classList.toggle('checked', checked);
+            }
+            function updateScorePanel() {
+                const td = getTodayData();
+                document.getElementById('scoreToday').textContent = calculatePoints(td);
+                document.getElementById('scoreWeek').textContent = getWeekPoints();
+                document.getElementById('scoreStreak').textContent = getStreakDays();
+                document.getElementById('scoreTotal').textContent = getTotalPoints();
+            }
+            function updateWeekMini() {
+                const weekDates = getWeekDates();
+                const today = getTodayKey();
+                const weekdays = ['一','二','三','四','五','六','日'];
+                const container = document.getElementById('weekMini');
+                container.innerHTML = weekDates.map((key, idx) => {
+                    const e = appData[key] || createDefaultEntry();
+                    const hasRun = e.runDone && e.runDist>0;
+                    const isToday = key === today;
+                    let cls = isToday ? 'today' : '';
+                    if (hasRun) cls += ' has-run';
+                    const icon = hasRun ? '🏃' : (isToday ? '●' : '');
+                    const dayNum = new Date(parseInt(key.split('-')[0]), parseInt(key.split('-')[1])-1, parseInt(key.split('-')[2])).getDate();
+                    return `<div class="week-day-dot ${cls}" title="${key} ${weekdays[idx]}${hasRun?' 已跑'+e.runDist+'km':''}"><span class="day-num">${dayNum}</span><span class="day-icon">${icon}</span></div>`;
+                }).join('');
+                document.getElementById('weekRunCount').textContent = `跑步 ${getWeekRunCount()}/2 次`;
+            }
+
+            function toggleOvertime() {
+                const td = getTodayData();
+                td.isOvertime = !td.isOvertime;
+                isOvertime = td.isOvertime;
+                saveData();
+                updateAllUI();
+                showToast(isOvertime ? '⚠️ 已切换为加班模式（20:00到家）' : '✅ 已切换为正常下班模式', isOvertime?'warning':'success');
+            }
+            function setRunDist(dist) {
+                currentRunDist = parseFloat(dist);
+                const td = getTodayData();
+                td.runDist = currentRunDist;
+                document.getElementById('runDistSlider').value = currentRunDist;
+                document.getElementById('runDistDisplay').textContent = currentRunDist;
+                document.getElementById('btnRunPoints').textContent = currentRunDist>0 ? `+${Math.round(currentRunDist)}分` : '休息日';
+                document.querySelectorAll('#quickDistBtns .quick-dist-btn').forEach(b => {
+                    const btnDist = parseFloat(b.textContent.replace('km','').replace('休息','0'));
+                    b.classList.toggle('active', Math.abs(btnDist - currentRunDist)<0.1);
+                });
+                saveData();
+                updateTimeline();
+                updateCheckinButtons();
+            }
+            function updateRunDist(val) { setRunDist(parseFloat(val)); }
+            function setGuitarHours(hours) {
+                currentGuitarHours = hours;
+                const td = getTodayData();
+                td.guitarHours = hours;
+                updateGuitarHoursUI();
+                saveData();
+                updateTimeline();
+                if (td.guitarDone) {
+                    td.points = calculatePoints(td);
+                    saveData();
+                    updateScorePanel();
+                }
+            }
+            function checkinRun() {
+                const td = getTodayData();
+                if (td.runDone) {
+                    td.runDone = false; td.runDist = 0; currentRunDist = 0;
+                    showToast('🔄 跑步打卡已撤销', 'warning');
+                } else {
+                    if (currentRunDist === 0) { showToast('⚠️ 请先设置跑步距离', 'warning'); return; }
+                    td.runDone = true; td.runDist = currentRunDist;
+                    spawnConfetti();
+                    showToast(`🏃 太棒了！跑步 ${currentRunDist} 公里完成！+${Math.round(currentRunDist)}分`, 'success');
+                }
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+            }
+            function checkinCook() {
+                const td = getTodayData();
+                td.cookDone = !td.cookDone;
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+                showToast(td.cookDone ? '🍳 做饭完成！+3分' : '🔄 做饭打卡已撤销', td.cookDone?'success':'warning');
+                if (td.cookDone) spawnConfetti();
+            }
+            function checkinGuitar() {
+                const td = getTodayData();
+                if (td.guitarDone) {
+                    td.guitarDone = false; td.guitarHours = 0;
+                    showToast('🔄 练琴打卡已撤销', 'warning');
+                } else {
+                    if (currentGuitarHours === 0) { showToast('⚠️ 请先选择练琴时长', 'warning'); return; }
+                    td.guitarDone = true; td.guitarHours = currentGuitarHours;
+                    const pts = currentGuitarHours>=2?10:(currentGuitarHours>=1.5?7:5);
+                    spawnConfetti();
+                    showToast(`🎸 练琴 ${currentGuitarHours} 小时完成！+${pts}分`, 'success');
+                }
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+            }
+            function checkinShower() {
+                const td = getTodayData();
+                td.showerDone = !td.showerDone;
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+                showToast(td.showerDone ? '🚿 洗澡完成！+1分' : '🔄 洗澡打卡已撤销', td.showerDone?'success':'warning');
+            }
+            function checkinSleep() {
+                const td = getTodayData();
+                td.sleepDone = !td.sleepDone;
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+                if (td.sleepDone) { showToast('😴 23:30前入睡！+5分 晚安~', 'success'); spawnConfetti(); }
+                else showToast('🔄 早睡打卡已撤销', 'warning');
+            }
+            function checkinWake() {
+                const td = getTodayData();
+                td.wakeDone = !td.wakeDone;
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+                showToast(td.wakeDone ? '🌅 07:30前起床！+3分 早上好~' : '🔄 早起打卡已撤销', td.wakeDone?'success':'warning');
+            }
+            function resetToday() {
+                if (confirm('确定要重置今日所有打卡记录吗？此操作不可恢复！')) {
+                    const today = getTodayKey();
+                    appData[today] = createDefaultEntry();
+                    currentRunDist = isLongRunDay ? 12 : 6;
+                    currentGuitarHours = 1.5;
+                    appData[today].runDist = currentRunDist;
+                    appData[today].guitarHours = currentGuitarHours;
+                    isOvertime = false;
+                    saveData();
+                    updateAllUI();
+                    showToast('🔄 今日打卡已全部重置', 'warning');
+                }
+            }
+
+            let toastTimer;
+            function showToast(msg, type='success') {
+                const toast = document.getElementById('toast');
+                clearTimeout(toastTimer);
+                toast.textContent = msg;
+                toast.className = 'toast ' + type + ' show';
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+            function spawnConfetti() {
+                const colors = ['#f0a050','#7ec87b','#61afef','#c678dd','#e5c07b','#f595b0','#56b6c2'];
+                for (let i=0; i<30; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'confetti-particle';
+                    p.style.left = Math.random()*100+'%';
+                    p.style.top = -(Math.random()*40+10)+'px';
+                    p.style.width = (Math.random()*8+4)+'px';
+                    p.style.height = (Math.random()*8+4)+'px';
+                    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+                    p.style.borderRadius = Math.random()>0.5?'50%':'2px';
+                    p.style.animationDuration = (Math.random()*1.5+0.8)+'s';
+                    document.body.appendChild(p);
+                    setTimeout(() => { if(p.parentNode) p.parentNode.removeChild(p); }, 2000);
+                }
+            }
+
+            function init() {
+                loadData();
+                const td = getTodayData();
+                isOvertime = td.isOvertime;
+                currentRunDist = td.runDist || (isLongRunDay?12:6);
+                if (currentRunDist===0 && isLongRunDay) currentRunDist=12;
+                if (currentRunDist===0 && !isLongRunDay) currentRunDist=6;
+                currentGuitarHours = td.guitarHours || 1.5;
+                if (currentGuitarHours===0) currentGuitarHours=1.5;
+                if (!td.runDist || td.runDist===0) td.runDist = currentRunDist;
+                if (!td.guitarHours || td.guitarHours===0) td.guitarHours = currentGuitarHours;
+                td.points = calculatePoints(td);
+                saveData();
+                updateAllUI();
+                const now = new Date();
+                const msToMidnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime() - now.getTime();
+                setTimeout(() => { loadData(); updateAllUI();
+                    setInterval(() => { loadData(); updateAllUI(); }, 86400000);
+                }, msToMidnight+1000);
+            }
+            window.toggleOvertime = toggleOvertime;
+            window.setRunDist = setRunDist;
+            window.updateRunDist = updateRunDist;
+            window.setGuitarHours = setGuitarHours;
+            window.checkinRun = checkinRun;
+            window.checkinCook = checkinCook;
+            window.checkinGuitar = checkinGuitar;
+            window.checkinShower = checkinShower;
+            window.checkinSleep = checkinSleep;
+            window.checkinWake = checkinWake;
+            window.resetToday = resetToday;
+            init();
+            console.log('🏃 晚间作息打卡(跑步间隔版)已启动');
+        })();
+    </script>
+</body>
+</html>
